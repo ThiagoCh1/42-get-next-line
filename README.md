@@ -1,72 +1,39 @@
+*This project has been created as part of the 42 curriculum by thribeir.*
+
 # get_next_line
 
-## 📖 Overview
-The goal of this project is to implement a function that reads a line from a file descriptor, returning one line at a time.
+A function that reads a file descriptor one line at a time, whatever the buffer size.
 
-Prototype:
+## Description
+
 ```c
-char    *get_next_line(int fd);
+char *get_next_line(int fd);
 ```
 
-- Returns a line ending with `\n` (if present).  
-- Returns the last line if the file does not end with `\n`.  
-- Returns `NULL` when there is nothing else to read or on error.  
+- Returns the next line, including the `\n` when there is one.
+- Returns the last line even when the file does not end with `\n`.
+- Returns `NULL` at the end of the file or on error.
 
-The bonus part requires handling multiple file descriptors at once.
+The bonus version reads from several file descriptors at the same time without mixing their lines.
 
----
+## Instructions
 
-## 📂 Files
-- `get_next_line.c` → main function logic  
-- `get_next_line_utils.c` → helper functions  
-- `get_next_line.h` → header file  
-- `get_next_line_bonus.c`, `get_next_line_utils_bonus.c`, `get_next_line_bonus.h` → bonus multi-fd version  
-
----
-
-## ⚙️ Compilation
-Compile with:
 ```bash
-cc -Wall -Wextra -Werror -D BUFFER_SIZE=<size> \
-   get_next_line.c get_next_line_utils.c main.c
+cc -Wall -Wextra -Werror -D BUFFER_SIZE=42 get_next_line.c get_next_line_utils.c main.c
 ```
 
-Example:
-```bash
-cc -Wall -Wextra -Werror -D BUFFER_SIZE=42 \
-   get_next_line.c get_next_line_utils.c main.c
-```
+For the bonus, compile the `*_bonus.c` files instead. `BUFFER_SIZE` can be any positive value, from 1 to a very large number.
 
----
+## How it works
 
-## 📝 Usage
-Run with a file:
-```bash
-./a.out sample.txt
-```
+A `static` stash keeps what was read past the end of the current line. Each call reads `BUFFER_SIZE` bytes at a time until the stash holds a `\n` or the file ends, returns the line, and keeps the rest for the next call. The bonus keeps one stash per file descriptor.
 
-Run with standard input (fd = 0):
-```bash
-./a.out
-```
-Type text and press **Enter**.  
-Press **Ctrl+D** to end input.
+## What I learned
 
----
+- `static` variables and how state survives between calls.
+- Reading with `read()` and handling partial reads.
+- Avoiding memory leaks when a read fails in the middle of a line.
 
-## ✅ Tests
-1. Empty file → returns `NULL`.  
-2. File with one line ending in `\n`.  
-3. File with one line without `\n`.  
-4. Multiple lines with different lengths.  
-5. `BUFFER_SIZE = 1` and large values.  
-6. Bonus: two files read alternately with different fds.  
+## Resources
 
----
-
-## 🚀 Skills
-- File descriptors (`read`)  
-- Dynamic memory management (`malloc`, `free`)  
-- Static variables for persistent state  
-- Edge cases (EOF, empty file, last line)  
-- Modular helper functions  
+- `man 2 read`
